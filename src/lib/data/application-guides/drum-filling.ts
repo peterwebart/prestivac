@@ -112,6 +112,7 @@ export const drumFillingGuide: ApplicationGuideData = {
  ],
  relatedResources: [
  { label: "Explosion Proof Vacuums", href: "/products/explosion-proof-vacuums" },
+ { label: "Industrial drum vacuums", href: "/products/drum-vacuums" },
  { label: "Explosion Proof Vacuum Guide", href: "/resources/explosion-proof-vacuum-guide" },
  { label: "Combustible Dust Solutions", href: "/resources/combustible-dust-solutions" },
  { label: "The NFPA Landscape", href: "/resources/nfpa-guide" },

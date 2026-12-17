@@ -18,7 +18,7 @@ export const PRODUCT_CATEGORIES: ProductCategory[] = [
  description:
  "Built for facilities where the dust itself is the hazard. Conductive stainless construction, grounded and bonded from hose tip to casters.",
  image: "/images/products/explosion-proof.jpg",
- alt: "PrestiVac AVX-55 EX explosion-proof industrial vacuum",
+ alt: "PrestiVac AVX-55 EX air-operated industrial vacuum",
  industries: ["Food Processing", "Metalworking", "Chemical", "Woodworking"],
  benefits: [
  "Grounded & bonded conductive path throughout",
@@ -169,6 +169,22 @@ export const PRODUCT_CATEGORIES: ProductCategory[] = [
  "Specialty separation and filtration",
  "Integration with existing processes",
  "Documentation for your compliance file",
+ ],
+ },
+ {
+ slug: "drum-vacuums",
+ name: "Drum Vacuums",
+ tagline: "Drum-type and removable-tank collection",
+ description:
+ "Drum-type and removable collection tank configurations for dust, powder and material recovery, with HEPA filtration on selected models and certification confirmed per model.",
+ image: "/images/products/models/ex1-55.jpg",
+ alt: "PrestiVac EX1-55 HEPA industrial vacuum",
+ industries: ["Chemical", "Metalworking", "Food Processing", "Pharmaceutical"],
+ benefits: [
+ "Drum-type and removable collection tank (RCT) configurations",
+ "HEPA filtration configurations on selected models",
+ "Hazardous-location certification scope confirmed per model",
+ "Collection arrangement confirmed against the model datasheet",
  ],
  },
  {

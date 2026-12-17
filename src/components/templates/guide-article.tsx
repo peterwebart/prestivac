@@ -2,8 +2,16 @@ import type { Metadata } from "next";
 import { ArrowRight, Check } from "lucide-react";
 import Link from "next/link";
 
+import { RichText } from "@/components/long-form/rich-text";
+import {
+  LongFormBodySection,
+  LongFormClosingSection,
+  LongFormFaqSection,
+  longFormFaqJsonLd,
+} from "@/components/long-form/long-form-sections";
 import { FinalCta } from "@/components/sections/final-cta";
 import { Container } from "@/components/ui/container";
+import { type LongFormContent, reviewJsonLd } from "@/lib/content/long-form";
 import { articleJsonLd, subpageJsonLd } from "@/lib/schema";
 import CONTENT_DATES from "@/lib/seo/content-dates.json";
 import { site } from "@/lib/site";
@@ -27,10 +35,24 @@ export type GuideArticle = {
   callout?: { heading: string; body: string[] };
   faqs: { question: string; answer: string }[];
   related: { label: string; href: string }[];
+  /**
+   * Supplied long-form copy. When present it replaces the fixed sections:
+   * the page renders this content's H1, intro, body, FAQs and references.
+   */
+  longForm?: LongFormContent;
 };
 
 export function guideArticleMetadata(article: GuideArticle): Metadata {
   const path = `/guides/${article.slug}`;
+  if (article.longForm) {
+    const { title, description } = article.longForm.seo;
+    return {
+      title: { absolute: title },
+      description,
+      alternates: { canonical: path },
+      openGraph: { url: path, type: "article", title, description, images: [site.ogImage] },
+    };
+  }
   return {
     title: article.seo.title,
     description: article.seo.description,
@@ -44,6 +66,7 @@ export function guideArticleMetadata(article: GuideArticle): Metadata {
 }
 
 export function GuideArticlePage({ article }: { article: GuideArticle }) {
+  if (article.longForm) return <LongFormGuidePage article={article} content={article.longForm} />;
   const url = `${site.url}/guides/${article.slug}`;
   const jsonLd = {
     "@context": "https://schema.org",
@@ -237,6 +260,75 @@ export function GuideArticlePage({ article }: { article: GuideArticle }) {
         </Container>
       </section>
 
+      <FinalCta />
+    </>
+  );
+}
+
+function LongFormGuidePage({ article, content }: { article: GuideArticle; content: LongFormContent }) {
+  const path = `/guides/${article.slug}`;
+  const url = `${site.url}${path}`;
+  const [webPage, ...graphRest] = subpageJsonLd({
+    name: content.h1,
+    description: content.seo.description,
+    path,
+    parents: [{ name: "Guides", path: "/guides" }],
+  })["@graph"];
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@graph": [
+      { ...webPage, ...reviewJsonLd(content.review) },
+      ...graphRest,
+      articleJsonLd({
+        path,
+        headline: content.h1,
+        description: content.seo.description,
+        dateModified: (CONTENT_DATES as Record<string, string>)[path],
+        about: content.related.map((r) => r.label),
+      }),
+      ...longFormFaqJsonLd(url, content),
+    ],
+  };
+
+  return (
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
+      />
+
+      <section className="relative overflow-hidden bg-graphite-950 pb-14 pt-28 lg:pb-16 lg:pt-32">
+        <div
+          aria-hidden
+          className="absolute -right-40 -top-28 h-96 w-96 rounded-full bg-brand-600/10 blur-[120px]"
+        />
+        <Container className="relative">
+          <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1.5 text-[12px] text-white/50">
+            <Link href="/guides" className="transition-colors hover:text-white">Guides</Link>
+            <span aria-hidden>/</span>
+            <span className="text-white/80">{article.name}</span>
+          </nav>
+          <div className="mt-8 flex flex-wrap items-center gap-3">
+            <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-brand-400">
+              {article.eyebrow}
+            </p>
+            <span aria-hidden className="text-white/20">|</span>
+            <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-white/40">
+              {article.minutes} min read
+            </p>
+          </div>
+          <h1 className="mt-3 max-w-4xl font-display text-4xl/[1.06] font-extrabold tracking-[-0.02em] text-white sm:text-5xl/[1.04]">
+            {content.h1}
+          </h1>
+          <p className="mt-5 max-w-3xl text-[15.5px]/[1.7] text-white/75">
+            <RichText text={content.intro} />
+          </p>
+        </Container>
+      </section>
+
+      <LongFormBodySection content={content} />
+      <LongFormFaqSection content={content} />
+      <LongFormClosingSection content={content} />
       <FinalCta />
     </>
   );

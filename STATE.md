@@ -5,19 +5,48 @@ If you are an assistant picking this up after a container reset: run
 `bash bin/recover.sh`, then read this file, then `git log --oneline`.
 
 ## Last verified
-- **Routes:** 374 built (351 in sitemap; 11 compliance pages noindex pending review)
+- **2026-12-16:** 286 indexable pages, 286 sitemap URLs; typecheck, lint, build and
+  `pnpm seo:check` clean (warnings only); all sitemap and llms URLs return 200 locally.
 - **Build / lint / typecheck:** clean
 - **Container resets survived:** history is now preserved in the zip (see Recovery)
+
+## December 2026 — USA content (batches 1–4, C-03 to C-05)
+Branch `content/usa-content-dec-2026`, local commits, NOT pushed (pushing main deploys).
+Every page in this set is pending engineering review; the three standards pages are
+gated by the content document itself. Review list:
+`docs/content-implementation/ENGINEERING-REVIEW.md`. Report:
+`docs/content-implementation/IMPLEMENTATION-REPORT.md`.
+
+- **Long-form content system**: `src/lib/content/long-form.ts` (types) +
+  `src/components/long-form/*` (renderer). The material, guide, hazardous-location and
+  product-category templates render it when present. Legacy pages are untouched.
+- **Updated**: 7 material pages, `/guides/dust-explosion-basics`,
+  `/hazardous-locations/{ul-1203, class-ii-division-2, atex-vs-north-american}`,
+  `/products/explosion-proof-vacuums`. **New**: `/products/drum-vacuums` (category entry
+  plus long-form copy). Copy was converted from the supplied text by script, not retyped.
+- **UL 1203 page** = supplied general article + the existing certificate sections and
+  PrestiVac FAQs (kept verbatim in `hazloc-ul1203.ts`).
+- **Review record**: add `review: { reviewer, role, reviewedOn }` to a page's content once
+  approved. It renders a visible line and `WebPage.reviewedBy`. Never add it before then.
+- **Titles**: long-form pages use the supplied SEO title as the complete `<title>`
+  (`title.absolute`), so the layout suffix is not appended.
+- **lastmod**: `pnpm seo:dates` is now incremental and per-entry. Run it AFTER committing
+  content; commit the JSON separately. `--full` recomputes everything from git, which
+  would replace the recorded fine-grained dates with squash-commit dates. Avoid it.
+- **llms.txt** is now concise (curated hubs + key pages); **llms-full.txt** is the
+  complete index. llms.txt no longer uses `site.description` (unverified origin claim).
 
 ## English site — COMPLETE
 47 material guides · 4 application guides (mixing-blending, tank-cleaning, thermal-spray,
 warehouse-housekeeping) · 7 industry guides (ammunition, coal, education, marine, rail,
 vacuum-furnace, paints-coatings) · 16 case studies
-· 11 compliance pages · 8 guide articles · 6 resource guides · 11 product
+· 11 compliance pages · 8 guide articles · 6 resource guides · 12 product
 categories · 44 model pages · 112 pages with FAQPage schema.
 
-Certification asserted sitewide: **UL 1203**, Class I Div 1 & 2 Groups A–D,
-Class II Div 1 & 2 Groups E–G, NRTL. Zero CSA references remain.
+Certification: the ONLY source of truth is `src/lib/data/certification.ts` (CSA
+Certificate 70122393, UL 1203 5th Ed.). Two scopes: EX1 HEPA = Class I Group D; Class II
+Groups E, F, G; T3C. EV EX HEPA = Class II Div 2, Groups F and G only. AVX = no listing.
+(An earlier line here claimed Class I Groups A–D sitewide; that was wrong and is retired.)
 
 ## French (fr-CA, Québec) — TRANSLATION COMPLETE
 Live: home, aspirateurs-antideflagrants, demande-de-soumission, merci, a-propos,

@@ -65,14 +65,7 @@ export const metadata: Metadata = {
     siteName: site.name,
     title: site.title,
     description: site.description,
-    images: [
-      {
-        url: "/images/og.jpg",
-        width: 1200,
-        height: 630,
-        alt: "PrestiVac explosion-proof industrial vacuum systems in a manufacturing facility",
-      },
-    ],
+    images: [site.ogImage],
   },
   twitter: {
     card: "summary_large_image",

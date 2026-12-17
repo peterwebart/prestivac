@@ -4,6 +4,14 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
+import { CtaRow } from "@/components/long-form/article-body";
+import {
+  LongFormBodySection,
+  LongFormClosingSection,
+  LongFormFaqSection,
+  longFormFaqJsonLd,
+} from "@/components/long-form/long-form-sections";
+import { RichText } from "@/components/long-form/rich-text";
 import { FinalCta } from "@/components/sections/final-cta";
 import { Button } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
@@ -13,7 +21,11 @@ import { GUIDE_ARTICLES } from "@/lib/data/guides";
 import { PRODUCT_CATEGORIES } from "@/lib/data/product-categories";
 import { pairedAlternates } from "@/lib/i18n";
 import { ALL_MODELS } from "@/lib/data/product-models";
+import { type LongFormContent, reviewJsonLd } from "@/lib/content/long-form";
+import { DRUM_VACUUMS_LONG_FORM } from "@/lib/data/long-form/products/drum-vacuums";
+import { EXPLOSION_PROOF_VACUUMS_LONG_FORM } from "@/lib/data/long-form/products/explosion-proof-vacuums";
 import { faqJsonLd, subpageJsonLd } from "@/lib/schema";
+import { site } from "@/lib/site";
 
 export function generateStaticParams() {
   return PRODUCT_CATEGORIES.map((category) => ({ category: category.slug }));
@@ -81,6 +93,12 @@ const CATEGORY_META: Record<
     powerComparison?: { aspect: string; electric: string; air: string }[];
     /** The shop-vac question, answered as construction rather than scare copy. */
     shopVacNote?: string[];
+    /**
+     * Supplied long-form landing-page copy. When present the page renders this
+     * content (H1, intro, body, FAQs) in place of the fixed category sections,
+     * and keeps the model grid, other product lines, guides and quote block.
+     */
+    longForm?: LongFormContent;
   }
 > = {
   "esd-static-free-vacuums": {
@@ -123,75 +141,25 @@ const CATEGORY_META: Record<
     ],
   },
   "explosion-proof-vacuums": {
-    seriesIds: ["evx", "ex1"],
+    /* December 2026: the supplied C-04 hub copy replaces the previous fixed
+       sections (classification selector, power comparison, shop-vac note and
+       selection steps); see git history for the earlier version. */
+    longForm: EXPLOSION_PROOF_VACUUMS_LONG_FORM,
+    seriesIds: ["ex1", "evx"],
     faqCategories: ["explosion-safety", "standards"],
-    classificationSelector: [
-      {
-        classification: "Class I, Div 1 / Div 2",
-        meaning: "Flammable gases or vapours present",
-        typicalDust: "Solvent and fuel vapour",
-        range: "EX1 HEPA line is certified for Class I, Group D",
-        href: "/hazardous-locations/class-i-division-1",
-      },
-      {
-        classification: "Class II, Div 1",
-        meaning: "Combustible dust airborne in normal operation",
-        typicalDust: "Metal, grain, powder",
-        range: "EX1 HEPA line is certified for Class II, Groups E, F, G",
-        href: "/hazardous-locations/class-ii-division-1",
-      },
-      {
-        classification: "Class II, Div 2",
-        meaning: "Combustible dust present, airborne only abnormally",
-        typicalDust: "Wood, plastic, coating powder",
-        range: "EX1 HEPA line is certified for Class II, Groups E, F, G",
-        href: "/hazardous-locations/class-ii-division-2",
-      },
-      {
-        classification: "Zone 21 / 22 (ATEX)",
-        meaning: "European dust zone framework",
-        typicalDust: "As above",
-        range: "ATEX is not claimed — our certification is North American",
-        href: "/hazardous-locations/atex-vs-north-american",
-      },
-      {
-        classification: "Not sure",
-        meaning: "Classification not yet assigned or not known",
-        typicalDust: "Send us your material data",
-        range: "Get a Quote and we will work it through with you",
-        href: "/hazardous-location-vacuums#quote",
-      },
-    ],
-    powerComparison: ELECTRIC_VS_AIR,
-    shopVacNote: [
-      "This comes up because the price difference is real and the reasoning is rarely spelled out. A standard shop vacuum brings three problems into a dust area at once: a brushed universal motor that sparks as a matter of normal operation, a plastic hose that accumulates static charge as dry dust moves through it with no path to ground, and filtration that returns the finest fraction to the room.",
-      "It is a construction argument rather than a quality one. A rated unit is conductive, grounded and bonded from hose tip to container, with a drive suitable for the classification and filtration that retains what it captures. Modifying a consumer machine does not address any of the three, because each is inherent to how it was built.",
-    ],
-    metaTitle: "Explosion Proof Vacuums",
-    metaDescription:
-      "PrestiVac manufactures UL 1203 certified explosion proof vacuum cleaners for combustible dust and flammable liquids — solid stainless steel.",
-    selection: [
-      {
-        title: "Start with the area classification",
-        detail:
-          "The classification of the space — the Class, Division and Group assigned by your electrical or process engineer — determines which power units and construction are acceptable. Bring that classification to the conversation; it is the first constraint, not an afterthought.",
-      },
-      {
-        title: "Identify the dust, not just the process",
-        detail:
-          "Combustibility, particle size and reactivity vary widely between materials, and metal dusts introduce hazards that organic dusts do not. Material identification drives filtration, separation and whether a wet or immersion method is appropriate.",
-      },
-      {
-        title: "Decide electric or air-operated",
-        detail:
-          "Air-operated units run on compressed air and contain no electrical components at all, which suits many classified areas and continuous duty. Electric units suit facilities without adequate compressed air. Both are built with the same conductive, grounded recovery path.",
-      },
-      {
-        title: "Match filtration to what leaves the machine",
-        detail:
-          "Where exhaust air quality is part of the requirement — fine powders, toxic metals, pharmaceutical or abatement work — HEPA filtration keeps captured fines captured rather than returning them to the room.",
-      },
-    ],
+    metaTitle: EXPLOSION_PROOF_VACUUMS_LONG_FORM.seo.title,
+    metaDescription: EXPLOSION_PROOF_VACUUMS_LONG_FORM.seo.description,
+    selection: [],
+  },
+  "drum-vacuums": {
+    longForm: DRUM_VACUUMS_LONG_FORM,
+    /* No automatic model grid: the page's own table links the example models,
+       and not every model in a series should be presented as a drum vacuum. */
+    seriesIds: [],
+    faqCategories: [],
+    metaTitle: DRUM_VACUUMS_LONG_FORM.seo.title,
+    metaDescription: DRUM_VACUUMS_LONG_FORM.seo.description,
+    selection: [],
   },
   "hepa-vacuums": {
     seriesIds: ["ex1"],
@@ -407,12 +375,18 @@ const CATEGORY_META: Record<
  */
 const CATEGORY_GUIDES: Record<string, string[]> = {
   "explosion-proof-vacuums": [
+    "dust-explosion-basics",
     "how-to-choose-an-explosion-proof-vacuum",
     "explosion-proof-vs-dust-ignition-proof",
     "grounding-and-bonding",
     "electric-vs-pneumatic-vacuums",
     "vacuum-for-metal-dust",
     "types-of-combustible-dust",
+  ],
+  "drum-vacuums": [
+    "how-to-size-an-industrial-vacuum",
+    "how-to-select-hepa-filtration",
+    "how-to-choose-an-explosion-proof-vacuum",
   ],
   "hepa-vacuums": [
     "how-to-select-hepa-filtration",
@@ -479,6 +453,23 @@ export async function generateMetadata({
   const category = PRODUCT_CATEGORIES.find((c) => c.slug === slug);
   const meta = CATEGORY_META[slug];
   if (!category || !meta) return { title: "Category not found | PrestiVac" };
+  if (meta.longForm) {
+    const { title, description } = meta.longForm.seo;
+    return {
+      title: { absolute: title },
+      description,
+      alternates: {
+        canonical: `/products/${category.slug}`,
+        languages: pairedAlternates(`/products/${category.slug}`),
+      },
+      openGraph: {
+        url: `/products/${category.slug}`,
+        title,
+        description,
+        images: [{ url: category.image, alt: category.alt }],
+      },
+    };
+  }
   return {
     title: meta.metaTitle,
     description: meta.metaDescription,
@@ -523,6 +514,19 @@ export default async function ProductCategoryPage({
     return { name, href: match?.href };
   });
 
+  if (meta.longForm) {
+    return (
+      <LongFormCategoryPage
+        category={category}
+        content={meta.longForm}
+        models={models}
+        legacyFaqs={faqs}
+        others={others}
+        guideCluster={guideCluster}
+      />
+    );
+  }
+
   return (
     <>
       <script
@@ -533,6 +537,7 @@ export default async function ProductCategoryPage({
               name: category.name,
               description: meta.metaDescription,
               path: `/products/${category.slug}`,
+              parents: [{ name: "Products", path: "/products" }],
             }),
           ).replace(/</g, "\\u003c"),
         }}
@@ -904,102 +909,281 @@ export default async function ProductCategoryPage({
         </section>
       )}
 
-      {/* Other categories */}
-      <section className="border-t border-white/10 bg-graphite-950 pb-16 pt-12">
-        <Container>
-          <h2 className="font-display text-[20px] font-extrabold uppercase text-white">
-            Other product lines
-          </h2>
-          <ul className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            {others.map((other) => (
-              <li key={other.slug}>
-                <Link
-                  href={`/products/${other.slug}`}
-                  className="flex h-full flex-col rounded-xl bg-white/[0.04] p-5 ring-1 ring-white/10 transition-colors hover:ring-brand-500/50"
-                >
-                  <span className="font-display text-[14px] font-extrabold text-white">{other.name}</span>
-                  <span className="mt-1.5 text-[12px]/[1.55] text-white/55">{other.tagline}</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </Container>
-      </section>
+      <CategoryClosing others={others} guideCluster={guideCluster} />
+    </>
+  );
+}
 
-      {/* Primary conversion action */}
-      {/*
-        Pillar -> cluster linking.
+type GuideCard = (typeof GUIDE_ARTICLES)[number];
 
-        The commercial category page is the primary destination for its keyword;
-        the guides carry the informational intent. Linking down to them from here
-        (and back from each guide's `related`) is what makes the two reinforce
-        each other rather than compete. Chosen per category rather than a fixed
-        list, so a HEPA category does not lead with a metal-dust guide.
-      */}
-      {guideCluster.length ? (
-        <section
-          aria-labelledby="cluster-heading"
-          className="border-t border-white/10 bg-graphite-900 py-14 lg:py-16"
-        >
+/** Other product lines, the pillar-to-guide cluster and the quote block. */
+function CategoryClosing({
+  others,
+  guideCluster,
+}: {
+  others: typeof PRODUCT_CATEGORIES;
+  guideCluster: GuideCard[];
+}) {
+  return (
+    <>
+        {/* Other categories */}
+        <section className="border-t border-white/10 bg-graphite-950 pb-16 pt-12">
           <Container>
-            <h2
-              id="cluster-heading"
-              className="font-display text-[22px] font-extrabold text-white sm:text-[26px]"
-            >
-              Selecting equipment for this application
+            <h2 className="font-display text-[20px] font-extrabold uppercase text-white">
+              Other product lines
             </h2>
-            <p className="mt-3 max-w-3xl text-[14px]/[1.7] text-white/65">
-              Written for engineers specifying recovery equipment. Each guide covers how the
-              decision is actually made rather than which product to buy.
-            </p>
-            <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {guideCluster.map((guide) => (
-                <Link
-                  key={guide.slug}
-                  href={`/guides/${guide.slug}`}
-                  className="rounded-2xl bg-white/[0.04] p-5 ring-1 ring-white/10 transition-all duration-300 hover:ring-brand-500/40 motion-safe:hover:-translate-y-0.5"
-                >
-                  <p className="text-[10.5px] font-bold uppercase tracking-[0.14em] text-brand-400">
-                    {guide.eyebrow}
-                  </p>
-                  <h3 className="mt-2 font-display text-[15px]/[1.3] font-extrabold text-white">
-                    {guide.name}
-                  </h3>
-                  <p className="mt-2 text-[12.5px]/[1.6] text-white/60">{guide.seo.description}</p>
-                  <span className="mt-3 inline-flex items-center gap-1 text-[12px] font-bold text-brand-300">
-                    Read <ArrowRight aria-hidden className="size-3" />
-                  </span>
-                </Link>
+            <ul className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+              {others.map((other) => (
+                <li key={other.slug}>
+                  <Link
+                    href={`/products/${other.slug}`}
+                    className="flex h-full flex-col rounded-xl bg-white/[0.04] p-5 ring-1 ring-white/10 transition-colors hover:ring-brand-500/50"
+                  >
+                    <span className="font-display text-[14px] font-extrabold text-white">{other.name}</span>
+                    <span className="mt-1.5 text-[12px]/[1.55] text-white/55">{other.tagline}</span>
+                  </Link>
+                </li>
               ))}
+            </ul>
+          </Container>
+        </section>
+
+        {/* Primary conversion action */}
+        {/*
+          Pillar -> cluster linking.
+
+          The commercial category page is the primary destination for its keyword;
+          the guides carry the informational intent. Linking down to them from here
+          (and back from each guide's `related`) is what makes the two reinforce
+          each other rather than compete. Chosen per category rather than a fixed
+          list, so a HEPA category does not lead with a metal-dust guide.
+        */}
+        {guideCluster.length ? (
+          <section
+            aria-labelledby="cluster-heading"
+            className="border-t border-white/10 bg-graphite-900 py-14 lg:py-16"
+          >
+            <Container>
+              <h2
+                id="cluster-heading"
+                className="font-display text-[22px] font-extrabold text-white sm:text-[26px]"
+              >
+                Selecting equipment for this application
+              </h2>
+              <p className="mt-3 max-w-3xl text-[14px]/[1.7] text-white/65">
+                Written for engineers specifying recovery equipment. Each guide covers how the
+                decision is actually made rather than which product to buy.
+              </p>
+              <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                {guideCluster.map((guide) => (
+                  <Link
+                    key={guide.slug}
+                    href={`/guides/${guide.slug}`}
+                    className="rounded-2xl bg-white/[0.04] p-5 ring-1 ring-white/10 transition-all duration-300 hover:ring-brand-500/40 motion-safe:hover:-translate-y-0.5"
+                  >
+                    <p className="text-[10.5px] font-bold uppercase tracking-[0.14em] text-brand-400">
+                      {guide.eyebrow}
+                    </p>
+                    <h3 className="mt-2 font-display text-[15px]/[1.3] font-extrabold text-white">
+                      {guide.name}
+                    </h3>
+                    <p className="mt-2 text-[12.5px]/[1.6] text-white/60">{guide.seo.description}</p>
+                    <span className="mt-3 inline-flex items-center gap-1 text-[12px] font-bold text-brand-300">
+                      Read <ArrowRight aria-hidden className="size-3" />
+                    </span>
+                  </Link>
+                ))}
+              </div>
+            </Container>
+          </section>
+        ) : null}
+
+        <section id="quote" className="scroll-mt-24 border-t border-white/10 bg-graphite-950 py-14 lg:py-16">
+          <Container>
+            <div className="mx-auto max-w-3xl">
+              <div className="mx-auto max-w-3xl rounded-2xl border border-brand-500/30 bg-brand-500/[0.07] p-8 text-center">
+                <h2 className="font-display text-[22px] font-extrabold uppercase text-white">
+                  Get a Quote
+                </h2>
+                <p className="mx-auto mt-2.5 max-w-xl text-[13.5px]/[1.7] text-white/75">
+                  Tell us your material, your classification and how hard you will work it. Our
+                  technical team will recommend the PrestiVac model best suited to the job.
+                </p>
+                <Link
+                  href="/get-a-quote"
+                  className="mt-6 inline-flex items-center gap-2 rounded-lg bg-brand-600 px-6 py-3 text-[13px] font-bold uppercase tracking-[0.08em] text-white transition-colors hover:bg-brand-500"
+                >
+                  Get a Quote
+                  <ArrowRight aria-hidden className="size-3.5" />
+                </Link>
+              </div>
             </div>
           </Container>
         </section>
-      ) : null}
 
-      <section id="quote" className="scroll-mt-24 border-t border-white/10 bg-graphite-950 py-14 lg:py-16">
-        <Container>
-          <div className="mx-auto max-w-3xl">
-            <div className="mx-auto max-w-3xl rounded-2xl border border-brand-500/30 bg-brand-500/[0.07] p-8 text-center">
-              <h2 className="font-display text-[22px] font-extrabold uppercase text-white">
-                Get a Quote
-              </h2>
-              <p className="mx-auto mt-2.5 max-w-xl text-[13.5px]/[1.7] text-white/75">
-                Tell us your material, your classification and how hard you will work it. Our
-                technical team will recommend the PrestiVac model best suited to the job.
+        <FinalCta />
+    </>
+  );
+}
+
+const SERIES_LABELS: Record<string, string> = {
+  ex1: "EX1 HEPA Series",
+  evx: "EVX EX HEPA Series",
+  avx: "AVX Series",
+};
+
+/** Long-form category landing page (explosion-proof hub, drum vacuums). */
+function LongFormCategoryPage({
+  category,
+  content,
+  models,
+  legacyFaqs,
+  others,
+  guideCluster,
+}: {
+  category: (typeof PRODUCT_CATEGORIES)[number];
+  content: LongFormContent;
+  models: typeof ALL_MODELS;
+  legacyFaqs: { question: string; answer: string }[];
+  others: typeof PRODUCT_CATEGORIES;
+  guideCluster: GuideCard[];
+}) {
+  const path = `/products/${category.slug}`;
+  const url = `${site.url}${path}`;
+  /* The supplied hub copy carries no FAQ block, so the existing category FAQs stay. */
+  const faqContent: LongFormContent = content.faqs.length
+    ? content
+    : { ...content, faqHeading: "Frequently asked questions", faqs: legacyFaqs };
+  const [webPage, ...graphRest] = subpageJsonLd({
+    name: category.name,
+    description: content.seo.description,
+    path,
+    parents: [{ name: "Products", path: "/products" }],
+  })["@graph"];
+  const seriesOrder = Object.keys(SERIES_LABELS);
+  const seriesGroups = Array.from(new Set(models.map((m) => m.seriesId)))
+    .sort((a, b) => seriesOrder.indexOf(a) - seriesOrder.indexOf(b))
+    .map((seriesId) => ({
+    seriesId,
+    label: SERIES_LABELS[seriesId] ?? seriesId.toUpperCase(),
+    models: models.filter((m) => m.seriesId === seriesId),
+  }));
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@graph": [
+      { ...webPage, ...reviewJsonLd(content.review) },
+      ...graphRest,
+      ...longFormFaqJsonLd(url, faqContent),
+      ...(models.length
+        ? [
+            {
+              "@type": "ItemList",
+              "@id": `${url}/#models`,
+              name: `${category.name} models`,
+              itemListElement: models.map((model, index) => ({
+                "@type": "ListItem",
+                position: index + 1,
+                name: model.name,
+                url: `${site.url}/products/models/${model.slug}`,
+              })),
+            },
+          ]
+        : []),
+    ],
+  };
+
+  return (
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
+      />
+
+      <section className="relative overflow-hidden bg-graphite-950 pb-14 pt-28 lg:pb-16 lg:pt-32">
+        <div
+          aria-hidden
+          className="absolute -right-40 -top-28 h-96 w-96 rounded-full bg-brand-600/10 blur-[120px]"
+        />
+        <Container className="relative">
+          <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1.5 text-[12px] text-white/50">
+            <Link href="/products" className="transition-colors hover:text-white">Products</Link>
+            <span aria-hidden>/</span>
+            <span className="text-white/80">{category.name}</span>
+          </nav>
+          <div className="mt-8 grid gap-10 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:items-center lg:gap-14">
+            <div>
+              <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-brand-400">{category.tagline}</p>
+              <h1 className="mt-3 font-display text-4xl/[1.05] font-extrabold tracking-[-0.02em] text-white sm:text-5xl/[1.03]">
+                {content.h1}
+              </h1>
+              <p className="mt-5 max-w-xl text-[15.5px]/[1.7] text-white/75">
+                <RichText text={content.intro} />
               </p>
-              <Link
-                href="/get-a-quote"
-                className="mt-6 inline-flex items-center gap-2 rounded-lg bg-brand-600 px-6 py-3 text-[13px] font-bold uppercase tracking-[0.08em] text-white transition-colors hover:bg-brand-500"
-              >
-                Get a Quote
-                <ArrowRight aria-hidden className="size-3.5" />
-              </Link>
+              <CtaRow
+                className="mt-7"
+                links={content.heroCtas ?? [{ label: "Get a Quote", href: "/get-a-quote" }]}
+              />
+            </div>
+            <div className="relative overflow-hidden rounded-3xl bg-[#f9f8f6] ring-1 ring-white/10">
+              <div className="relative aspect-[4/3]">
+                <Image
+                  src={category.image}
+                  alt={category.alt}
+                  fill
+                  priority
+                  sizes="(min-width: 1024px) 520px, 90vw"
+                  className="object-contain p-8"
+                />
+              </div>
             </div>
           </div>
         </Container>
       </section>
 
-      <FinalCta />
+      <LongFormBodySection
+        content={content}
+        extraNav={models.length ? [{ id: "models", label: "Models" }] : []}
+      >
+        {models.length > 0 && (
+          <div id="models" className="scroll-mt-28">
+            <div className="flex flex-wrap items-end justify-between gap-4">
+              <h2 className="font-display text-[22px]/[1.2] font-extrabold uppercase text-white">Models</h2>
+              <span className="text-[12px] font-semibold text-white/50">
+                {models.length} models — specifications and scope per model page and datasheet
+              </span>
+            </div>
+            {seriesGroups.map((group) => (
+              <div key={group.seriesId} id={`${group.seriesId}-models`} className="mt-7 scroll-mt-28">
+                <h3 className="text-[12px] font-bold uppercase tracking-[0.14em] text-brand-300">{group.label}</h3>
+                <ul className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-5">
+                  {group.models.map((model) => (
+                    <li key={model.slug}>
+                      <Link
+                        href={`/products/models/${model.slug}`}
+                        className="flex h-full flex-col rounded-xl bg-white/[0.04] p-3 ring-1 ring-white/10 transition-colors hover:ring-brand-500/50"
+                      >
+                        <span className="relative block h-24 overflow-hidden rounded-lg bg-white">
+                          <Image
+                            src={model.image}
+                            alt={`PrestiVac ${model.name}`}
+                            fill
+                            sizes="(min-width: 1024px) 160px, 45vw"
+                            className="object-contain p-1.5"
+                          />
+                        </span>
+                        <span className="mt-2 text-[11.5px] font-bold text-white">{model.name}</span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+        )}
+      </LongFormBodySection>
+      <LongFormFaqSection content={faqContent} />
+      <LongFormClosingSection content={content} />
+      <CategoryClosing others={others} guideCluster={guideCluster} />
     </>
   );
 }

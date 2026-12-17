@@ -31,6 +31,13 @@ export const site = {
   lockupTagline: "Explosion Proof Vacuum Manufacturer",
   url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://prestivac.com",
   title: "Explosion Proof Industrial Vacuum Manufacturer",
+  /** Default social share image (layout and pages that set their own openGraph). */
+  ogImage: {
+    url: "/images/og.jpg",
+    width: 1200,
+    height: 630,
+    alt: "PrestiVac explosion-proof industrial vacuum systems in a manufacturing facility",
+  },
   description:
     "Manufacturer of UL 1203 certified explosion-proof and dust-ignition-proof industrial vacuums for combustible dust and flammable liquids. Made in the USA.",
   /** Confirmed public contact details for PrestiVac Inc. */

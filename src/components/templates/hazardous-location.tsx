@@ -2,8 +2,16 @@ import type { Metadata } from "next";
 import { ArrowRight, Check, Info, ShieldCheck } from "lucide-react";
 import Link from "next/link";
 
+import { RichText } from "@/components/long-form/rich-text";
+import {
+  LongFormBodySection,
+  LongFormClosingSection,
+  LongFormFaqSection,
+  longFormFaqJsonLd,
+} from "@/components/long-form/long-form-sections";
 import { FinalCta } from "@/components/sections/final-cta";
 import { Container } from "@/components/ui/container";
+import { type LongFormContent, reviewJsonLd } from "@/lib/content/long-form";
 import { subpageJsonLd } from "@/lib/schema";
 import { site } from "@/lib/site";
 
@@ -28,10 +36,24 @@ export type HazardousLocationTopic = {
   equipmentNote: string[];
   faqs: { question: string; answer: string }[];
   related: { label: string; href: string }[];
+  /**
+   * Supplied long-form copy. When present it replaces the fixed sections;
+   * `equipmentNote` is still shown as the PrestiVac-specific scope box.
+   */
+  longForm?: LongFormContent;
 };
 
 export function hazardousLocationMetadata(topic: HazardousLocationTopic): Metadata {
   const path = `/hazardous-locations/${topic.slug}`;
+  if (topic.longForm) {
+    const { title, description } = topic.longForm.seo;
+    return {
+      title: { absolute: title },
+      description,
+      alternates: { canonical: path },
+      openGraph: { url: path, title, description, images: [site.ogImage] },
+    };
+  }
   return {
     title: topic.seo.title,
     description: topic.seo.description,
@@ -45,6 +67,7 @@ export function hazardousLocationMetadata(topic: HazardousLocationTopic): Metada
 }
 
 export function HazardousLocationPage({ topic }: { topic: HazardousLocationTopic }) {
+  if (topic.longForm) return <LongFormHazardousLocationPage topic={topic} content={topic.longForm} />;
   const url = `${site.url}/hazardous-locations/${topic.slug}`;
   const jsonLd = {
     "@context": "https://schema.org",
@@ -261,6 +284,104 @@ export function HazardousLocationPage({ topic }: { topic: HazardousLocationTopic
         </Container>
       </section>
 
+      <FinalCta />
+    </>
+  );
+}
+
+/** PrestiVac's own scope statement, kept separate from the general explanation. */
+function EquipmentNote({ topic }: { topic: HazardousLocationTopic }) {
+  if (!topic.equipmentNote.length) return null;
+  return (
+    <div id="equipment-note" className="max-w-3xl scroll-mt-28">
+      <div className="rounded-2xl border border-brand-500/30 bg-brand-500/[0.07] p-6 lg:p-8">
+        <div className="flex items-center gap-2.5">
+          <ShieldCheck aria-hidden className="size-5 text-brand-400" strokeWidth={1.8} />
+          <h2 className="font-display text-[17px] font-extrabold text-white">
+            What this means when you specify recovery equipment
+          </h2>
+        </div>
+        {topic.equipmentNote.map((paragraph) => (
+          <p key={paragraph.slice(0, 40)} className="mt-3 text-[13.5px]/[1.7] text-white/75">
+            {paragraph}
+          </p>
+        ))}
+      </div>
+      <p className="mt-6 flex items-start gap-2.5 text-[12px]/[1.65] text-white/45">
+        <Info aria-hidden className="mt-0.5 size-3.5 shrink-0" />
+        Area classification is determined by your own engineering assessment and the
+        authority having jurisdiction. This page explains the framework; it is not a
+        classification of your facility, and it does not replace the applicable code or
+        your Dust Hazard Analysis.
+      </p>
+    </div>
+  );
+}
+
+function LongFormHazardousLocationPage({
+  topic,
+  content,
+}: {
+  topic: HazardousLocationTopic;
+  content: LongFormContent;
+}) {
+  const path = `/hazardous-locations/${topic.slug}`;
+  const url = `${site.url}${path}`;
+  const [webPage, ...graphRest] = subpageJsonLd({
+    name: content.h1,
+    description: content.seo.description,
+    path,
+    parents: [{ name: "Hazardous Locations", path: "/hazardous-locations" }],
+  })["@graph"];
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@graph": [
+      { ...webPage, ...reviewJsonLd(content.review) },
+      ...graphRest,
+      ...longFormFaqJsonLd(url, content),
+    ],
+  };
+
+  return (
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
+      />
+
+      <section className="relative overflow-hidden bg-graphite-950 pb-14 pt-28 lg:pb-16 lg:pt-32">
+        <div
+          aria-hidden
+          className="absolute -right-40 -top-28 h-96 w-96 rounded-full bg-brand-600/10 blur-[120px]"
+        />
+        <Container className="relative">
+          <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1.5 text-[12px] text-white/50">
+            <Link href="/hazardous-locations" className="transition-colors hover:text-white">
+              Hazardous Locations
+            </Link>
+            <span aria-hidden>/</span>
+            <span className="text-white/80">{topic.name}</span>
+          </nav>
+          <p className="mt-8 text-[11px] font-bold uppercase tracking-[0.2em] text-brand-400">
+            {topic.eyebrow}
+          </p>
+          <h1 className="mt-3 max-w-4xl font-display text-4xl/[1.06] font-extrabold tracking-[-0.02em] text-white sm:text-5xl/[1.04]">
+            {content.h1}
+          </h1>
+          <p className="mt-5 max-w-3xl text-[15.5px]/[1.7] text-white/75">
+            <RichText text={content.intro} />
+          </p>
+        </Container>
+      </section>
+
+      <LongFormBodySection
+        content={content}
+        extraNav={topic.equipmentNote.length ? [{ id: "equipment-note", label: "PrestiVac equipment scope" }] : []}
+      >
+        <EquipmentNote topic={topic} />
+      </LongFormBodySection>
+      <LongFormFaqSection content={content} />
+      <LongFormClosingSection content={content} />
       <FinalCta />
     </>
   );

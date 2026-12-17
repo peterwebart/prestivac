@@ -480,7 +480,7 @@ export const FEATURED_MATERIALS: FeaturedMaterial[] = [
  name: "Combustible Metal Dust",
  group: "Metal Dusts",
  blurb:
- "Which metals burn as dust, why water is wrong, and what Group E means.",
+ "Which metals can present combustible-dust hazards, why metal fires need material-specific response, and how to evaluate recovery equipment.",
  },
  {
  slug: "starch-dust",
@@ -529,7 +529,7 @@ export const FEATURED_MATERIALS: FeaturedMaterial[] = [
  name: "Sulfur Dust",
  group: "Chemical Dusts",
  blurb:
- "The lowest ignition energy of any common industrial dust — static control is the program.",
+ "Combustible as fine dust and prone to static charge in handling — and burning sulfur releases sulfur dioxide.",
  },
  {
  slug: "carbon-black",
@@ -648,14 +648,14 @@ export const FEATURED_MATERIALS: FeaturedMaterial[] = [
  name: "Zinc Dust",
  group: "Metal Dusts",
  blurb:
- "A combustible metal whose reaction with moisture and acids liberates flammable hydrogen.",
+ "Fine zinc powder can ignite, form explosive dust clouds and release hydrogen on contact with moisture.",
  },
  {
  slug: "nickel-dust",
  name: "Nickel Dust",
  group: "Metal Dusts",
  blurb:
- "A combustible metal whose health hazard rivals its fire hazard — carcinogen and sensitizer.",
+ "Nickel metal and nickel compounds carry different hazards — exposure, sensitization and, for some compounds, cancer risk.",
  },
  {
  slug: "cobalt-dust",

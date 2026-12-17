@@ -4,6 +4,8 @@ import { NFPA_TOPICS } from "@/lib/data/hazloc-nfpa";
 import { REGULATORY_TOPICS } from "@/lib/data/hazloc-regulatory";
 import { UL1203_SCOPE_SUMMARY } from "@/lib/data/certification";
 import { UL1203_TOPIC } from "@/lib/data/hazloc-ul1203";
+import { ATEX_VS_NORTH_AMERICAN_LONG_FORM } from "@/lib/data/long-form/hazardous-locations/atex-vs-north-american";
+import { CLASS_II_DIVISION_2_LONG_FORM } from "@/lib/data/long-form/hazardous-locations/class-ii-division-2";
 
 /**
  * Hazardous-location reference content.
@@ -259,77 +261,23 @@ const CLASSIFICATION_TOPICS: HazardousLocationTopic[] = [
  ],
  },
  {
- slug: "class-ii-division-2",
- name: "Class II, Division 2",
- title: "Class II, Division 2: combustible dust present",
- eyebrow: "Classification reference",
- seo: {
- title: "Class II Division 2 Explained — Definition & Dust",
- description:
- "Class II, Division 2 covers locations where combustible dust is not normally in suspension but accumulations are present. Definition.",
- },
- heroIntro:
- "Class II, Division 2 applies where combustible dust is present but is not normally suspended in ignitible concentrations — dust accumulations exist, and abnormal operation could put enough of it into the air to matter.",
- keyPoints: [
- "Dust is present as accumulation rather than as a normal airborne cloud",
- "Abnormal operation or equipment malfunction is the credible route to a cloud",
- "Accumulations on surfaces and in equipment are part of the hazard picture",
- "Conductive Group E metal dust generally drives the more severe Division 1 treatment",
- ],
- sections: [
- {
- heading: "The definition",
- body: [
- "A Class II, Division 2 location is one where combustible dust due to abnormal operations may be present in the air in quantities sufficient to produce ignitible mixtures, or where dust accumulations are present but are normally insufficient to interfere with the normal operation of electrical equipment — yet could be put into suspension by an abnormal condition such as a process malfunction or a failure of handling equipment.",
- "As with Class I, the division turns on expectation. Division 1 anticipates the ignitible cloud in normal operation; Division 2 anticipates accumulation in normal operation and the cloud only when something goes wrong.",
- ],
- },
- {
- heading: "Why accumulation alone is a hazard",
- body: [
- "A Division 2 area can look clean at a glance and still hold a serious inventory of fuel, because dust settles where nobody looks: high steel, cable trays, the tops of ducts and enclosures, inside equipment housings. A layer thin enough to read a label through is enough to sustain a propagating secondary event when lofted.",
- "Layer accumulation also degrades equipment on its own terms — insulating hot surfaces, fouling cooling, and in the case of conductive dust, bridging electrical connections. That is part of why the classification exists even where clouds are not routine.",
- ],
- },
- {
- heading: "The housekeeping consequence",
- body: [
- "The control that most directly reduces Division 2 risk is not equipment selection but accumulation control — removing the fuel before a primary event can disperse it. Vacuum recovery does that; sweeping and compressed-air blowdown relocate the dust and, in the case of blowdown, deliberately create the suspended cloud the classification is concerned with.",
- "A Dust Hazard Analysis is how those cleaning frequencies stop being informal habit and become a defensible programme with defined intervals for defined surfaces.",
- CLASSIFICATION_DISCLAIMER,
- ],
- },
- ],
- equipmentNote: [
+    slug: "class-ii-division-2",
+    name: "Class II, Division 2",
+    title: CLASS_II_DIVISION_2_LONG_FORM.h1,
+    eyebrow: "Classification reference",
+    seo: CLASS_II_DIVISION_2_LONG_FORM.seo,
+    heroIntro: CLASS_II_DIVISION_2_LONG_FORM.intro,
+    keyPoints: [],
+    sections: [],
+    equipmentNote: [
  "Equipment used in a Class II, Division 2 area must be suitable for that classification and for the dust Group present. The routine presence of portable cleaning equipment in these spaces makes it a common gap between a compliant fixed installation and actual daily practice.",
  "Because the primary control is removing accumulation, filtration performance matters as much as the drive: a unit that captures fines and then discharges them through the exhaust has moved the dust rather than removed it. HEPA-retained filtration is what closes that loop.",
  CSA_NOTE,
  ],
- faqs: [
- {
- question: "What is Class II, Division 2?",
- answer:
- "A location where combustible dust is not normally airborne in ignitible quantities, but accumulations are present and abnormal operation could put enough dust into suspension to create an ignitible mixture. It is the less severe of the two Class II divisions, but it is still a classified location.",
- },
- {
- question: "What is the difference between Class 2 Div 1 and Div 2?",
- answer:
- "In Division 1 an ignitible dust cloud is expected under normal operating conditions, or conductive metal dust is present in hazardous quantities. In Division 2 the dust is present mainly as accumulation and a cloud arises only from abnormal conditions. Division 1 imposes the more demanding equipment requirements.",
- },
- {
- question: "Does Class II, Division 2 include Group G dusts like flour and wood?",
- answer:
- "Group G — non-conductive combustible dusts such as flour, grain, wood and plastics — is commonly encountered in both divisions, and the division is determined by whether an ignitible cloud is expected in normal operation. Conductive Group E metal dusts are the ones treated with additional severity, and where they are present in hazardous quantities the Division 1 requirements generally apply.",
- },
- ],
- related: [
- { label: "Explosion proof vacuums", href: "/products/explosion-proof-vacuums" },
- { label: "Class II Div 1 vs Div 2", href: "/hazardous-locations/class-ii-division-1-vs-division-2" },
- { label: "Class II, Division 1", href: "/hazardous-locations/class-ii-division-1" },
- { label: "Class II Groups E, F & G", href: "/hazardous-locations/class-ii-groups-e-f-g" },
- { label: "HEPA vacuums", href: "/products/hepa-vacuums" },
- ],
- },
+    faqs: CLASS_II_DIVISION_2_LONG_FORM.faqs,
+    related: CLASS_II_DIVISION_2_LONG_FORM.related,
+    longForm: CLASS_II_DIVISION_2_LONG_FORM,
+  },
  {
  slug: "class-i-division-1-vs-division-2",
  name: "Class I Div 1 vs Div 2",
@@ -687,76 +635,23 @@ const CLASSIFICATION_TOPICS: HazardousLocationTopic[] = [
  ],
  },
  {
- slug: "atex-vs-north-american",
- name: "ATEX vs North American",
- title: "ATEX and the North American scheme: two systems, not one",
- eyebrow: "Jurisdictions",
- seo: {
- title: "ATEX vs Class/Division — Hazardous Area Schemes",
- description:
- "ATEX Zones 20–22 versus North American Class II Divisions: how the two hazardous-area frameworks differ, why certifications are not interchangeable.",
- },
- heroIntro:
- "Europe and North America classify hazardous areas differently, and equipment approved under one scheme is not automatically acceptable under the other. Knowing which framework governs your site is the first step, well before choosing a machine.",
- keyPoints: [
- "North America: Class and Division (with a Zone system also recognised)",
- "Europe/IEC: Zones — 20, 21 and 22 for combustible dust",
- "Certifications are issued under specific schemes and are not interchangeable",
- "PrestiVac's certification is North American (UL 1203); ATEX is not claimed",
- ],
- sections: [
- {
- heading: "The two frameworks",
- body: [
- "The traditional North American approach classifies by Class — I for gases and vapours, II for combustible dust, III for fibres and flyings — and then by Division 1 or 2 according to whether the hazard is expected in normal operation. Groups subdivide by material, and a temperature code caps surface temperature.",
- "The European and wider IEC approach classifies by Zone according to how long the hazardous atmosphere is present. For combustible dust, Zone 20 is where a dust cloud is present continuously or for long periods, Zone 21 where it is likely in normal operation, and Zone 22 where it is not likely and only for short periods. A Zone system is also recognised in North America as an alternative to Divisions.",
- ],
- },
- {
- heading: "Why they are not interchangeable",
- body: [
- "There are broad conceptual parallels — a Zone 20 or 21 dust area is in the territory a Division 1 assessment would occupy, and Zone 22 sits closer to Division 2 — but these are not translations. The schemes have different equipment protection requirements, different marking systems and different certification bodies, and equipment-protection levels do not map one-to-one onto Divisions.",
- "For that reason a responsible supplier will not tell you that a certificate under one scheme satisfies the other. They will tell you what certificate exists, what it names, and who issued it.",
- ],
- },
- {
- heading: "What PrestiVac can state",
- body: [
- "Our certification is North American — CSA Certificate 70122393, assessed against UL 1203 (5th Edition). The EX1 HEPA line is covered for Class I, Gp. D; Class II, Gps. E, F and G; Temp. Code T3C. The EV EX HEPA line is covered for Class II, Div. 2, Gps. F and G only. We do not claim ATEX or IECEx approval.",
- "We do not claim ATEX certification. If you are specifying for a European site or any jurisdiction outside our certificate's coverage, tell us the requirement and we will tell you precisely what documentation applies to the configuration rather than implying an equivalence that does not exist.",
- ],
- },
- ],
- equipmentNote: [
+    slug: "atex-vs-north-american",
+    name: "ATEX vs North American",
+    title: ATEX_VS_NORTH_AMERICAN_LONG_FORM.h1,
+    eyebrow: "Jurisdictions",
+    seo: ATEX_VS_NORTH_AMERICAN_LONG_FORM.seo,
+    heroIntro: ATEX_VS_NORTH_AMERICAN_LONG_FORM.intro,
+    keyPoints: [],
+    sections: [],
+    equipmentNote: [
  "Start from the jurisdiction and the classification assigned by your own engineering assessment, then ask what documentation exists for the exact configuration. Equipment selection is the last step, not the first.",
  "Where compressed air is available, air-operated units are often attractive across jurisdictions for a structural reason: with no electrical components in the recovery unit there is less to reconcile between schemes. That does not make them universally approved, and the classification still governs.",
  CSA_NOTE,
  ],
- faqs: [
- {
- question: "Is an ATEX vacuum the same as a Class II vacuum?",
- answer:
- "No. ATEX is the European framework using Zones, and Class II Division is the North American framework for combustible dust. They address the same physical problem with different requirements, markings and certification bodies, and a certificate under one is not a certificate under the other.",
- },
- {
- question: "What is the ATEX equivalent of Class II, Division 1?",
- answer:
- "There is no exact equivalent. Conceptually, dust Zones 20 and 21 occupy the territory that a Division 1 assessment would cover, and Zone 22 sits closer to Division 2 — but the schemes are not translations of one another and equipment requirements differ. Determine which framework governs your site and specify against that framework.",
- },
- {
- question: "Does PrestiVac have ATEX certification?",
- answer:
- "We do not claim ATEX certification. Our certification is UL 1203 certification on the EX1 HEPA line, covering Class I, Group D and Class II, Groups E, F and G at Temperature Code T3C. Tell us your jurisdiction and we will confirm exactly what documentation applies to the configuration you need.",
- },
- ],
- related: [
- { label: "Explosion proof vacuums", href: "/products/explosion-proof-vacuums" },
- { label: "Intrinsically safe vacuums", href: "/hazardous-locations/intrinsically-safe-vacuums" },
- { label: "Class II, Division 1", href: "/hazardous-locations/class-ii-division-1" },
- { label: "Class II Groups E, F & G", href: "/hazardous-locations/class-ii-groups-e-f-g" },
- { label: "Explosion proof vacuums", href: "/products/explosion-proof-vacuums" },
- ],
- },
+    faqs: ATEX_VS_NORTH_AMERICAN_LONG_FORM.faqs,
+    related: ATEX_VS_NORTH_AMERICAN_LONG_FORM.related,
+    longForm: ATEX_VS_NORTH_AMERICAN_LONG_FORM,
+  },
  {
  slug: "combustible-dust-classification",
  name: "Combustible dust classification",

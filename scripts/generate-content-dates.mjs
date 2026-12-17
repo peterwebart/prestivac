@@ -13,6 +13,20 @@
  *
  * If a route has no entry, the sitemap omits <lastmod> for it rather than
  * inventing one.
+ *
+ * Collections held in one file (guides.ts, product-categories.ts, …) are dated
+ * per ENTRY, not per file: the date is the last commit that touched that
+ * entry's lines (`git log -L`), so editing one guide does not stamp a new
+ * lastmod on every other guide in the same file. Line ranges are read from
+ * HEAD, so run this after committing content changes. Long-form page bodies in
+ * src/lib/data/long-form/<section>/<slug>.ts also count towards their route.
+ *
+ * Incremental by default: a route keeps its recorded date unless one of its
+ * sources changed after this manifest was last committed. The recorded dates
+ * came from a finer-grained history than this repository holds (earlier work
+ * was squashed into "Update PrestiVac website vN" commits), so recomputing
+ * every route from git would replace accurate dates with squash-commit dates.
+ * Pass --full to recompute every route from git history regardless.
  */
 import { execSync } from "node:child_process";
 import { readdirSync, writeFileSync, existsSync, readFileSync } from "node:fs";
@@ -34,11 +48,99 @@ function lastCommitISO(path) {
   }
 }
 
+/** Latest of several ISO dates, compared as instants (offsets differ). */
+function latest(isoDates) {
+  const valid = isoDates.filter(Boolean);
+  if (!valid.length) return null;
+  return valid.reduce((a, b) => (Date.parse(b) > Date.parse(a) ? b : a));
+}
+
 /** Latest of several paths — a route is as fresh as its freshest source. */
 function newest(paths) {
-  const dates = paths.map(lastCommitISO).filter(Boolean);
-  if (!dates.length) return null;
-  return dates.sort().at(-1);
+  return latest(paths.map(lastCommitISO));
+}
+
+/** File content at HEAD, or null if the file is not committed. */
+function headContent(path) {
+  try {
+    return execSync(`git show "HEAD:${path}"`, {
+      cwd: ROOT,
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "ignore"],
+      maxBuffer: 32 * 1024 * 1024,
+    });
+  } catch {
+    return null;
+  }
+}
+
+/** Last commit touching lines [start, end] of a file. */
+function lineRangeISO(path, start, end) {
+  try {
+    const out = execSync(`git log -1 --format=%cI -s -L ${start},${end}:"${path}"`, {
+      cwd: ROOT,
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "ignore"],
+    }).trim();
+    return out.split("\n")[0] || null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * 1-based line range of the entry holding each `slug: "…"`, from the slug line
+ * to the last line inside the object.
+ * String and template literals are skipped so braces inside copy are ignored.
+ */
+function entryRanges(src) {
+  const ranges = new Map();
+  const lineOf = (pos) => src.slice(0, pos).split("\n").length;
+  for (const m of src.matchAll(/slug: "([a-z0-9-]+)"/g)) {
+    let depth = 0;
+    let start = -1;
+    for (let i = m.index; i >= 0; i--) {
+      const c = src[i];
+      if (c === "}") depth++;
+      else if (c === "{") {
+        if (depth === 0) {
+          start = i;
+          break;
+        }
+        depth--;
+      }
+    }
+    if (start < 0) continue;
+    let d = 0;
+    let end = -1;
+    for (let i = start; i < src.length; i++) {
+      const c = src[i];
+      if (c === '"' || c === "'" || c === "`") {
+        const quote = c;
+        i++;
+        while (i < src.length && src[i] !== quote) {
+          if (src[i] === "\\") i++;
+          i++;
+        }
+        continue;
+      }
+      if (c === "{") d++;
+      else if (c === "}") {
+        d--;
+        if (d === 0) {
+          end = i;
+          break;
+        }
+      }
+    }
+    // Range runs from the slug line to the line before the closing brace: the
+    // bare "{" / "}," lines are ambiguous in diffs (an entry inserted next to
+    // this one can be attributed to them) and carry no content of their own.
+    const first = lineOf(m.index);
+    const last = Math.max(first, lineOf(end) - 1);
+    if (end > start && !ranges.has(m[1])) ranges.set(m[1], [first, last]);
+  }
+  return ranges;
 }
 
 const dates = {};
@@ -87,26 +189,48 @@ for (const [dir, prefix] of collections) {
   }
 }
 
-// Collections held in a single file: every route in them shares that file's date.
-function fromSingleFile(file, prefix, matchSlugs) {
-  const p = join(ROOT, D, file);
-  if (!existsSync(p)) return;
-  const d = lastCommitISO(`${D}/${file}`);
-  if (!d) return;
-  for (const slug of matchSlugs(readFileSync(p, "utf8"))) dates[prefix + slug] = d;
+// Collections held in a single file: each route is dated by its own entry's
+// lines, falling back to the file's date if the range cannot be resolved.
+function fromSingleFile(file) {
+  const [, prefix] = SINGLE_FILE_COLLECTIONS.find(([f]) => f === file);
+  const rel = `${D}/${file}`;
+  const src = headContent(rel);
+  if (!src) return;
+  const fileDate = lastCommitISO(rel);
+  for (const [slug, [start, end]] of entryRanges(src)) {
+    const d = lineRangeISO(rel, start, end) ?? fileDate;
+    if (d) dates[prefix + slug] = d;
+  }
 }
-const slugs = (src) => [...src.matchAll(/slug: "([a-z0-9-]+)"/g)].map((m) => m[1]);
+const SINGLE_FILE_COLLECTIONS = [
+  ["product-categories.ts", "/products/"],
+  ["resources.ts", "/resources/"],
+  ["guides.ts", "/guides/"],
+  ["guides-comparison.ts", "/guides/"],
+  ["guides-selection.ts", "/guides/"],
+  ["guides-recovered.ts", "/guides/"],
+  ["hazardous-locations.ts", "/hazardous-locations/"],
+  ["hazloc-nfpa.ts", "/hazardous-locations/"],
+  ["hazloc-regulatory.ts", "/hazardous-locations/"],
+  ["hazloc-ul1203.ts", "/hazardous-locations/"],
+];
+for (const [file] of SINGLE_FILE_COLLECTIONS) fromSingleFile(file);
 
-fromSingleFile("product-categories.ts", "/products/", slugs);
-fromSingleFile("resources.ts", "/resources/", slugs);
-fromSingleFile("guides.ts", "/guides/", slugs);
-fromSingleFile("guides-comparison.ts", "/guides/", slugs);
-fromSingleFile("guides-selection.ts", "/guides/", slugs);
-fromSingleFile("guides-recovered.ts", "/guides/", slugs);
-fromSingleFile("hazardous-locations.ts", "/hazardous-locations/", slugs);
-fromSingleFile("hazloc-nfpa.ts", "/hazardous-locations/", slugs);
-fromSingleFile("hazloc-regulatory.ts", "/hazardous-locations/", slugs);
-fromSingleFile("hazloc-ul1203.ts", "/hazardous-locations/", slugs);
+// Long-form page bodies kept in their own files count towards their route.
+const LONG_FORM = [
+  ["guides", "/guides/"],
+  ["hazardous-locations", "/hazardous-locations/"],
+  ["products", "/products/"],
+];
+for (const [dir, prefix] of LONG_FORM) {
+  const full = join(ROOT, D, "long-form", dir);
+  if (!existsSync(full)) continue;
+  for (const f of readdirSync(full).filter((x) => x.endsWith(".ts"))) {
+    const route = prefix + f.slice(0, -3);
+    const d = latest([dates[route], lastCommitISO(`${D}/long-form/${dir}/${f}`)]);
+    if (d) dates[route] = d;
+  }
+}
 
 // Product models all derive from one file.
 {
@@ -119,6 +243,30 @@ fromSingleFile("hazloc-ul1203.ts", "/hazardous-locations/", slugs);
   }
 }
 
+const FULL = process.argv.includes("--full");
+const previous = existsSync(OUT) ? JSON.parse(readFileSync(OUT, "utf8")) : {};
+const manifestDate = lastCommitISO("src/lib/seo/content-dates.json");
+let kept = 0;
+let updated = 0;
+if (!FULL && manifestDate) {
+  for (const [route, computed] of Object.entries(dates)) {
+    const recorded = previous[route];
+    if (!recorded) {
+      updated++;
+      continue;
+    }
+    if (Date.parse(computed) > Date.parse(manifestDate)) {
+      if (computed !== recorded) updated++;
+      continue;
+    }
+    dates[route] = recorded;
+    kept++;
+  }
+}
+
 writeFileSync(OUT, JSON.stringify(dates, null, 2) + "\n");
 const uniq = new Set(Object.values(dates)).size;
-console.log(`wrote ${Object.keys(dates).length} route dates (${uniq} distinct) -> ${OUT}`);
+console.log(
+  `wrote ${Object.keys(dates).length} route dates (${uniq} distinct) -> ${OUT}` +
+    (FULL ? " [full]" : ` [incremental: ${updated} new/updated, ${kept} kept]`),
+);

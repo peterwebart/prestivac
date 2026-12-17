@@ -1,6 +1,7 @@
 import type { GuideArticle } from "@/components/templates/guide-article";
 
 import { UL1203_EQUIPMENT_NOTE } from "@/lib/data/certification";
+import { DUST_EXPLOSION_BASICS_LONG_FORM } from "@/lib/data/long-form/guides/dust-explosion-basics";
 import { COMPARISON_GUIDES } from "@/lib/data/guides-comparison";
 import { GENERAL_SELECTION_GUIDES } from "@/lib/data/guides-general-selection";
 import { INDUSTRY_SELECTION_GUIDES } from "@/lib/data/guides-industry-selection";
@@ -495,85 +496,19 @@ export const EXPLAINER_GUIDES: GuideArticle[] = [
  ],
  },
  {
- slug: "dust-explosion-basics",
- name: "Dust explosion basics",
- title: "How dust explosions actually work — and why the second one destroys buildings",
- eyebrow: "Fundamentals",
- minutes: 7,
- seo: {
- title: "How Dust Explosions Happen — Primary, Secondary &",
- description:
- "The five conditions a dust deflagration needs, why particle size changes everything, and why the secondary explosion — fed by accumulated dust.",
- },
- heroIntro:
- "Dust explosions are not mysterious. They need five specific conditions present together, and industrial processes routinely supply four of them. Understanding which condition you can actually control is what turns dust safety from anxiety into a programme.",
- keyPoints: [
- "Five conditions: combustible dust, oxygen, dispersion, confinement, ignition",
- "Particle size is the variable that turns inert material into fuel",
- "The secondary explosion — fed by accumulated dust — causes the destruction",
- "Accumulation control is the condition most reliably within your grasp",
- ],
- sections: [
- {
- heading: "The five conditions",
- body: [
- "A dust deflagration requires combustible dust as fuel, oxygen as oxidiser, dispersion of that dust into a cloud, some degree of confinement so pressure can build, and an ignition source. Remove any one and there is no event. Fire safety training usually presents this as a pentagon precisely because the count matters — the familiar fire triangle is missing the two conditions that make dust different.",
- "In a working plant, oxygen is a given, confinement is inherent to equipment and buildings, dispersion happens at every transfer, and ignition sources are ordinary and numerous. That leaves the fuel — which is the condition housekeeping addresses.",
- ],
- },
- {
- heading: "Why particle size changes the material",
- body: [
- "A wooden beam does not explode; wood dust does. A block of aluminium does not ignite in a shop; aluminium grinding dust does. Nothing about the chemistry changes between those pairs — the geometry changes. Reducing a given mass to fine particles exposes an enormous surface area to oxygen, so combustion propagates through the entire cloud almost simultaneously rather than creeping across a surface.",
- "Because behaviour depends on particle size, moisture and composition, the properties of your specific dust are established by laboratory testing rather than inferred from a similar material. Two mills grinding the same commodity to different finenesses do not have the same dust.",
- ],
- },
- {
- heading: "Primary and secondary explosions",
- body: [
- "The primary explosion is usually modest and often contained within a piece of equipment — a mill, a dryer, a dust collector, a bucket elevator. On its own it might be a serious incident with local damage.",
- "What turns it into a catastrophe is the pressure wave. It travels out into the building and lifts every layer of settled dust it passes: floors, beams, ledges, cable trays, duct tops, equipment housings. That newly suspended dust meets the flame front from the primary event, and the secondary explosion propagates through the whole structure. This is the mechanism behind essentially every well-known industrial dust disaster, and it is why the dust nobody can see from the floor is the dust that matters most.",
- ],
- },
- {
- heading: "What this implies for cleaning method",
- body: [
- "If the destructive event is fed by accumulation, then the method used to remove accumulation is a safety decision. Sweeping lofts fines into suspension and leaves overhead surfaces untouched. Compressed-air blowdown does something worse: it deliberately creates the dispersed cloud that condition three describes, often in an area with confinement and ignition sources already present.",
- "Vacuum recovery removes material from the building rather than relocating it — provided the equipment itself is not an ignition source, which is what grounding, bonding, conductive accessories and a suitable drive are for, and provided the filtration retains what it captures rather than exhausting fines back into the room.",
- ],
- },
- ],
- faqs: [
- {
- question: "What conditions are needed for a dust explosion?",
- answer:
- "Five together: combustible dust as fuel, oxygen, dispersion of the dust into a cloud, confinement so pressure can build, and an ignition source. Industrial processes routinely supply oxygen, confinement, dispersion and ignition, which leaves the fuel as the condition housekeeping can most reliably control.",
- },
- {
- question: "Why is the secondary explosion worse than the primary?",
- answer:
- "The primary explosion is often modest and contained within equipment. Its pressure wave then lifts accumulated dust from floors, beams, ledges and duct tops throughout the building, and that suspended dust meets the flame front — producing a secondary explosion that propagates through the whole structure. The accumulation is what converts a local incident into a catastrophe.",
- },
- {
- question: "Why does dust explode when the solid material does not burn easily?",
- answer:
- "Surface area. Reducing material to fine particles exposes vastly more of it to oxygen, so combustion propagates through the cloud almost at once instead of creeping across a surface. This is why a wooden beam is not an explosion hazard and wood dust is, and why particle size — not the identity of the material alone — determines the behaviour.",
- },
- {
- question: "How do I know if my dust is explosible?",
- answer:
- "By testing it. Combustibility and explosion severity depend on particle size, moisture content and composition, so the properties of your specific material cannot be reliably inferred from a similar one. Laboratory testing of representative samples is what a Dust Hazard Analysis is built on.",
- },
- ],
- related: [
- { label: "The cost of a dust explosion", href: "/guides/cost-of-a-dust-explosion" },
- { label: "Explosion proof vacuums", href: "/products/explosion-proof-vacuums" },
- { label: "Sources of ignition", href: "/guides/sources-of-ignition" },
- { label: "Dust hazard analysis", href: "/guides/dust-hazard-analysis" },
- { label: "Combustible dust classification", href: "/hazardous-locations/combustible-dust-classification" },
- { label: "Dusts & materials directory", href: "/materials" },
- ],
- },
+    slug: "dust-explosion-basics",
+    name: "Dust explosion basics",
+    title: DUST_EXPLOSION_BASICS_LONG_FORM.h1,
+    eyebrow: "Fundamentals",
+    minutes: 8,
+    seo: DUST_EXPLOSION_BASICS_LONG_FORM.seo,
+    heroIntro: DUST_EXPLOSION_BASICS_LONG_FORM.intro,
+    keyPoints: [],
+    sections: [],
+    faqs: DUST_EXPLOSION_BASICS_LONG_FORM.faqs,
+    related: DUST_EXPLOSION_BASICS_LONG_FORM.related,
+    longForm: DUST_EXPLOSION_BASICS_LONG_FORM,
+  },
  {
  slug: "dust-hazard-analysis",
  name: "Dust hazard analysis",

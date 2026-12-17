@@ -13,9 +13,11 @@ import { CASE_STUDY_LIBRARY } from "@/lib/data/case-study-library";
 import { FAQ } from "@/lib/data/faq";
 import { GUIDE_ARTICLES } from "@/lib/data/guides";
 import { HAZARDOUS_LOCATION_TOPICS } from "@/lib/data/hazardous-locations";
+import { INDUSTRY_DIRECTORY } from "@/lib/data/industries-directory";
 import { FEATURED_MATERIALS } from "@/lib/data/materials";
 import { PRODUCT_CATEGORIES } from "@/lib/data/product-categories";
 import { ALL_MODELS } from "@/lib/data/product-models";
+import { RESOURCES } from "@/lib/data/resources";
 import { site } from "@/lib/site";
 
 /**
@@ -28,6 +30,9 @@ import { site } from "@/lib/site";
  * It does NOT duplicate the site. No page bodies, no invented specifications,
  * no pricing, no customer names. Everything here has a human-readable source on
  * the site itself.
+ *
+ * It is also the complete content index: /llms.txt lists the most useful pages
+ * only, and every indexable content page is listed here.
  */
 
 export const dynamic = "force-static";
@@ -35,6 +40,13 @@ export const dynamic = "force-static";
 export function GET(): Response {
   const u = (p: string) => site.url + p;
   const certified = new Set(UL1203_CERTIFIED_MODELS);
+  const industryUrls = Array.from(
+    new Set(
+      INDUSTRY_DIRECTORY.map((entry) => entry.href).filter(
+        (href): href is string => typeof href === "string" && href.startsWith("/industries/"),
+      ),
+    ),
+  ).sort();
 
   const lines: string[] = [
     `# ${site.legalName} — full reference`,
@@ -115,11 +127,13 @@ export function GET(): Response {
     "",
     "## Standards and classification pages",
     "",
-    ...HAZARDOUS_LOCATION_TOPICS.map((t) => `- ${t.name} — ${u("/hazardous-locations/" + t.slug)}`),
+    ...HAZARDOUS_LOCATION_TOPICS.map(
+      (t) => `- ${t.name} — ${u("/hazardous-locations/" + t.slug)}\n  ${t.seo.description}`,
+    ),
     "",
     "## Guides",
     "",
-    ...GUIDE_ARTICLES.map((g) => `- ${g.name} — ${u("/guides/" + g.slug)}`),
+    ...GUIDE_ARTICLES.map((g) => `- ${g.name} — ${u("/guides/" + g.slug)}\n  ${g.seo.description}`),
     "",
     "## Materials",
     "",
@@ -128,11 +142,24 @@ export function GET(): Response {
     "G = other non-conductive. Some pages describe materials that are NOT",
     "combustible (potash, phosphate rock) and say so.",
     "",
-    ...FEATURED_MATERIALS.map((m) => `- ${m.name} — ${u("/materials/" + m.slug)}`),
+    ...FEATURED_MATERIALS.map((m) => `- ${m.name} — ${u("/materials/" + m.slug)}\n  ${m.blurb}`),
     "",
     "## Applications",
     "",
-    ...FEATURED_APPLICATIONS.map((a) => `- ${a.name} — ${u("/applications/" + a.slug)}`),
+    ...FEATURED_APPLICATIONS.map((a) => `- ${a.name} — ${u("/applications/" + a.slug)}\n  ${a.blurb}`),
+    "",
+    "## Industries",
+    "",
+    ...industryUrls.map((href) => `- ${u(href)}`),
+    "",
+    "## Knowledge center, support and company",
+    "",
+    ...RESOURCES.map((r) => `- ${r.title} — ${u("/resources/" + r.slug)}`),
+    `- FAQ — ${u("/faq")}`,
+    `- Glossary — ${u("/glossary")}`,
+    `- Support & manuals — ${u("/support")}`,
+    `- About — ${u("/about")}`,
+    `- Contact — ${u("/contact")}`,
     "",
     "## Case studies",
     "",
@@ -152,6 +179,11 @@ export function GET(): Response {
     "- No Kst, MIE or MEC values are published. Dust behaviour is described",
     "  qualitatively and referred to testing of the actual material.",
     "- Certified equipment does not by itself make a facility compliant.",
+    "- A pneumatic drive, HEPA filtration or an \"EX\" model suffix does not by itself",
+    "  establish hazardous-location suitability or certification. ATEX and North",
+    "  American classifications are not interchangeable.",
+    "- Model-specific specifications and certification scope must be verified",
+    "  against the applicable product documentation for the exact configuration.",
     "- Full model specifications come from the datasheet for that model; airflow,",
     "  vacuum, motor, dimensions and filter area are not published on the site.",
     "",
